@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace HHG.Messages.Runtime
+﻿namespace HHG.Messages.Runtime
 {
     public interface IMessage
     {
@@ -44,20 +42,20 @@ namespace HHG.Messages.Runtime
 
         #region Subscribe (Publish)
 
-        Subscription Subscribe<T>(Action<T> callback, int order = 0);
-        Subscription Subscribe<T>(object id, Action<T> callback, int order = 0);
-        void Unsubscribe<T>(Action<T> callback);
-        void Unsubscribe<T>(object id, Action<T> callback);
+        Subscription Subscribe<T>(System.Action<T> callback, int order = 0);
+        Subscription Subscribe<T>(object id, System.Action<T> callback, int order = 0);
+        void Unsubscribe<T>(System.Action<T> callback);
+        void Unsubscribe<T>(object id, System.Action<T> callback);
         void Unsubscribe(Subscription subscription);
 
         #endregion
 
         #region Subscribe (Publish)
 
-        Subscription Subscribe<T, R>(Func<T, R> callback, int order = 0);
-        Subscription Subscribe<T, R>(object id, Func<T, R> callback, int order = 0);
-        void Unsubscribe<T, R>(Func<T, R> callbacl);
-        void Unsubscribe<T, R>(object id, Func<T, R> callback);
+        Subscription Subscribe<T, R>(System.Func<T, R> callback, int order = 0);
+        Subscription Subscribe<T, R>(object id, System.Func<T, R> callback, int order = 0);
+        void Unsubscribe<T, R>(System.Func<T, R> callbacl);
+        void Unsubscribe<T, R>(object id, System.Func<T, R> callback);
 
         #endregion
     }

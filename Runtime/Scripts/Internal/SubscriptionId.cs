@@ -1,9 +1,6 @@
-﻿using HHG.Common.Runtime;
-using System;
-
-namespace HHG.Messages.Runtime
+﻿namespace HHG.Messages.Runtime
 {
-    internal struct SubscriptionId : IEquatable<SubscriptionId>
+    internal struct SubscriptionId : System.IEquatable<SubscriptionId>
     {
         public SubjectId SubjectId { get; private set; }
         public object Callback { get; private set; }

@@ -1,8 +1,7 @@
-﻿using HHG.Common.Runtime;
-using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
+using UnityEngine;
 
 namespace HHG.Messages.Runtime
 {
@@ -12,6 +11,13 @@ namespace HHG.Messages.Runtime
         {
             private static readonly Dictionary<SubjectId, List<Handler>> actionHandlers = new Dictionary<SubjectId, List<Handler>>();
             private static readonly Dictionary<SubjectId, List<Handler>> funcHandlers = new Dictionary<SubjectId, List<Handler>>();
+
+            [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+            private static void ResetHandlers()
+            {
+                actionHandlers.Clear();
+                funcHandlers.Clear();
+            }
 
             #region Publish
 
@@ -35,6 +41,11 @@ namespace HHG.Messages.Runtime
             {
                 if (!actionHandlers.TryGetValue(subjectId, out List<Handler> handlers))
                 {
+                    if (subjectId.Id != null && mode == PublishMode.Broadcast)
+                    {
+                        Publish(null, message);
+                    }
+
                     return;
                 }
 
@@ -85,7 +96,7 @@ namespace HHG.Messages.Runtime
             {
                 if (!funcHandlers.TryGetValue(subjectId, out List<Handler> handlers))
                 {
-                    return new R[0];
+                    return subjectId.Id != null && mode == PublishMode.Broadcast ? Publish<R>(null, message) : new R[0];
                 }
 
                 int global = 0;
@@ -93,7 +104,7 @@ namespace HHG.Messages.Runtime
                 if (subjectId.Id != null && mode == PublishMode.Broadcast)
                 {
                     SubjectId nullSubjectId = new SubjectId(subjectId.Type, null);
-                    global = funcHandlers[nullSubjectId].Count;
+                    global = funcHandlers.TryGetValue(nullSubjectId, out List<Handler> globalHandlers) ? globalHandlers.Count : 0;
                     size += global;
                 }
 
@@ -108,14 +119,14 @@ namespace HHG.Messages.Runtime
                     if (message is ICancellable cancellable && cancellable.CancellationToken.IsCancelled)
                     {
                         cancellable.CancellationToken.Reset();
-                        Array.Resize(ref retval, index);
+                        System.Array.Resize(ref retval, index);
                         return retval;
                     }
                 }
 
                 if (subjectId.Id != null && global > 0)
                 {
-                    Array.Copy(Publish<R>(null, message), 0, retval, index, global);
+                    System.Array.Copy(Publish<R>(null, message), 0, retval, index, global);
                 }
 
                 if (message is ICancellable cancellable2)
@@ -208,26 +219,36 @@ namespace HHG.Messages.Runtime
 
             #endregion
 
+            private static void AddHandler(List<Handler> handlers, Handler handler)
+            {
+                if (handlers.Exists(other => other.SubscriptionId == handler.SubscriptionId)) return;
+
+                // Stored in descending order since publishing iterates backwards; inserting
+                // in front of equal orders keeps handlers with the same order in subscribe order
+                int index = handlers.FindIndex(other => other.CompareTo(handler) <= 0);
+                handlers.Insert(index < 0 ? handlers.Count : index, handler);
+            }
+
             #region Subscribe (Actions)
 
-            public Subscription Subscribe<T>(Action<T> callback, int order = 0)
+            public Subscription Subscribe<T>(System.Action<T> callback, int order = 0)
             {
                 return SubscribeInternal<T>(null, callback, order);
             }
 
-            public Subscription Subscribe<T>(object id, Action<T> callback, int order = 0)
+            public Subscription Subscribe<T>(object id, System.Action<T> callback, int order = 0)
             {
                 return SubscribeInternal<T>(id, callback, order);
             }
 
-            private Subscription SubscribeInternal<T>(object id, Delegate callback, int order = 0)
+            private Subscription SubscribeInternal<T>(object id, System.Delegate callback, int order = 0)
             {
-                Action<object> wrappedCallback = default;
-                if (callback is Action action)
+                System.Action<object> wrappedCallback = default;
+                if (callback is System.Action action)
                 {
                     wrappedCallback = arg => action();
                 }
-                else if (callback is Action<T> actionWithParam)
+                else if (callback is System.Action<T> actionWithParam)
                 {
                     wrappedCallback = arg => actionWithParam((T)arg);
                 }
@@ -241,24 +262,19 @@ namespace HHG.Messages.Runtime
                     actionHandlers.Add(subjectId, handlers);
                 }
 
-                if (!handlers.Contains(handler))
-                {
-                    handlers.Add(handler);
-                    handlers.Sort();
-                    handlers.Reverse(); // Since iterate backwards
-                }
+                AddHandler(handlers, handler);
 
                 return new Subscription(subscriptionId);
             }
 
-            public void Unsubscribe<T>(Action<T> callback)
+            public void Unsubscribe<T>(System.Action<T> callback)
             {
                 SubjectId subjectId = new SubjectId(typeof(T), null);
                 SubscriptionId subscriptionId = new SubscriptionId(subjectId, callback);
                 UnsubscribeInternal(subscriptionId);
             }
 
-            public void Unsubscribe<T>(object id, Action<T> callback)
+            public void Unsubscribe<T>(object id, System.Action<T> callback)
             {
                 SubjectId subjectId = new SubjectId(typeof(T), id);
                 SubscriptionId subscriptionId = new SubscriptionId(subjectId, callback);
@@ -269,14 +285,14 @@ namespace HHG.Messages.Runtime
 
             #region Subscribe (Funcs)
 
-            public Subscription Subscribe<T, R>(Func<T, R> callback, int order = 0)
+            public Subscription Subscribe<T, R>(System.Func<T, R> callback, int order = 0)
             {
                 return Subscribe(null, callback, order);
             }
 
-            public Subscription Subscribe<T, R>(object id, Func<T, R> callback, int order = 0)
+            public Subscription Subscribe<T, R>(object id, System.Func<T, R> callback, int order = 0)
             {
-                Func<object, object> wrappedCallback = args => callback((T)args);
+                System.Func<object, object> wrappedCallback = args => callback((T)args);
                 SubjectId subjectId = new SubjectId(typeof(T), id);
                 SubscriptionId subscriptionId = new SubscriptionId(subjectId, callback);
                 Handler handler = new Handler(subscriptionId, wrappedCallback, order);
@@ -287,24 +303,19 @@ namespace HHG.Messages.Runtime
                     funcHandlers.Add(subjectId, handlers);
                 }
 
-                if (!handlers.Contains(handler))
-                {
-                    handlers.Add(handler);
-                    handlers.Sort();
-                    handlers.Reverse(); // Since iterate backwards
-                }
+                AddHandler(handlers, handler);
 
                 return new Subscription(subscriptionId);
             }
 
-            public void Unsubscribe<T, R>(Func<T, R> callback)
+            public void Unsubscribe<T, R>(System.Func<T, R> callback)
             {
                 SubjectId subjectId = new SubjectId(typeof(T), null);
                 SubscriptionId subscriptionId = new SubscriptionId(subjectId, callback);
                 UnsubscribeInternal(subscriptionId);
             }
 
-            public void Unsubscribe<T, R>(object id, Func<T, R> callback)
+            public void Unsubscribe<T, R>(object id, System.Func<T, R> callback)
             {
                 SubjectId subjectId = new SubjectId(typeof(T), id);
                 SubscriptionId subscriptionId = new SubscriptionId(subjectId, callback);

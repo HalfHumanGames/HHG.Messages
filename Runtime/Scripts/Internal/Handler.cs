@@ -1,15 +1,13 @@
-﻿using System;
-
-namespace HHG.Messages.Runtime
+﻿namespace HHG.Messages.Runtime
 {
-    internal class Handler : IComparable<Handler>
+    internal class Handler : System.IComparable<Handler>
     {
         public SubscriptionId SubscriptionId { get; private set; }
 
-        private Delegate handler;
+        private System.Delegate handler;
         private int sortOrder;
 
-        public Handler(SubscriptionId subscriptionId, Delegate wrappedHandler, int order)
+        public Handler(SubscriptionId subscriptionId, System.Delegate wrappedHandler, int order)
         {
             SubscriptionId = subscriptionId;
             handler = wrappedHandler;
@@ -18,11 +16,11 @@ namespace HHG.Messages.Runtime
 
         public void InvokeAction(object message)
         {
-            if (handler is Action action)
+            if (handler is System.Action action)
             {
                 action();
             }
-            else if (handler is Action<object> actionWithParam)
+            else if (handler is System.Action<object> actionWithParam)
             {
                 actionWithParam(message);
             }
@@ -30,11 +28,11 @@ namespace HHG.Messages.Runtime
 
         public object InvokeFunc(object message)
         {
-            if (handler is Func<object> func)
+            if (handler is System.Func<object> func)
             {
                 return func();
             }
-            else if (handler is Func<object, object> funcWithParam)
+            else if (handler is System.Func<object, object> funcWithParam)
             {
                 return funcWithParam(message);
             }

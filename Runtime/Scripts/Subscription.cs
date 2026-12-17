@@ -1,8 +1,6 @@
-using System;
-
 namespace HHG.Messages.Runtime
 {
-    public struct Subscription : IDisposable
+    public struct Subscription : System.IDisposable
     {
         internal readonly SubscriptionId subscriptionId;
 

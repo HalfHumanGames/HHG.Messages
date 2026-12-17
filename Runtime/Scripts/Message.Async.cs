@@ -1,11 +1,10 @@
-﻿using System;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 
 namespace HHG.Messages.Runtime
 {
     public partial class Message
     {
-        public static IMessageAsync AsyncProvider { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+        public static IMessageAsync AsyncProvider { get => throw new System.NotImplementedException(); set => throw new System.NotImplementedException(); }
 
         #region Publish
 
@@ -47,20 +46,20 @@ namespace HHG.Messages.Runtime
 
         #region Subscribe (Action)
 
-        public static Task<Subscription> SubscribeAsync<T>(Action<T> callback, int order = 0) => AsyncProvider.SubscribeAsync(callback, order);
-        public static Task<Subscription> SubscribeAsync<T>(object id, Action<T> callback, int order = 0) => AsyncProvider.SubscribeAsync(id, callback, order);
-        public static Task UnsubscribeAsync<T>(Action<T> callback) => AsyncProvider.UnsubscribeAsync(callback);
-        public static Task UnsubscribeAsync<T>(object id, Action<T> callback) => AsyncProvider.UnsubscribeAsync(id, callback);
+        public static Task<Subscription> SubscribeAsync<T>(System.Action<T> callback, int order = 0) => AsyncProvider.SubscribeAsync(callback, order);
+        public static Task<Subscription> SubscribeAsync<T>(object id, System.Action<T> callback, int order = 0) => AsyncProvider.SubscribeAsync(id, callback, order);
+        public static Task UnsubscribeAsync<T>(System.Action<T> callback) => AsyncProvider.UnsubscribeAsync(callback);
+        public static Task UnsubscribeAsync<T>(object id, System.Action<T> callback) => AsyncProvider.UnsubscribeAsync(id, callback);
         public static Task UnsubscribeAsync(Subscription subscription) => AsyncProvider.UnsubscribeAsync(subscription);
 
         #endregion
 
         #region Subscribe (Func)
 
-        public static Task<Subscription> SubscribeAsync<T, R>(Func<T, R> callback, int order = 0) => AsyncProvider.SubscribeAsync(callback, order);
-        public static Task<Subscription> SubscribeAsync<T, R>(object id, Func<T, R> callback, int order = 0) => AsyncProvider.SubscribeAsync(id, callback, order);
-        public static Task UnsubscribeAsync<T, R>(Func<T, R> callback) => AsyncProvider.UnsubscribeAsync(callback);
-        public static Task UnsubscribeAsync<T, R>(object id, Func<T, R> callback) => AsyncProvider.UnsubscribeAsync(id, callback);
+        public static Task<Subscription> SubscribeAsync<T, R>(System.Func<T, R> callback, int order = 0) => AsyncProvider.SubscribeAsync(callback, order);
+        public static Task<Subscription> SubscribeAsync<T, R>(object id, System.Func<T, R> callback, int order = 0) => AsyncProvider.SubscribeAsync(id, callback, order);
+        public static Task UnsubscribeAsync<T, R>(System.Func<T, R> callback) => AsyncProvider.UnsubscribeAsync(callback);
+        public static Task UnsubscribeAsync<T, R>(object id, System.Func<T, R> callback) => AsyncProvider.UnsubscribeAsync(id, callback);
 
         #endregion
     }

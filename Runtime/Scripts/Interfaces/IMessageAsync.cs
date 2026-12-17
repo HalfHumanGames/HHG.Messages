@@ -1,5 +1,4 @@
-﻿using System;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 
 namespace HHG.Messages.Runtime
 {
@@ -45,20 +44,20 @@ namespace HHG.Messages.Runtime
 
         #region Subscribe (Publish)
 
-        Task<Subscription> SubscribeAsync<T>(Action<T> callback, int order = 0);
-        Task<Subscription> SubscribeAsync<T>(object id, Action<T> callback, int order = 0);
-        Task UnsubscribeAsync<T>(Action<T> callback);
-        Task UnsubscribeAsync<T>(object id, Action<T> callback);
+        Task<Subscription> SubscribeAsync<T>(System.Action<T> callback, int order = 0);
+        Task<Subscription> SubscribeAsync<T>(object id, System.Action<T> callback, int order = 0);
+        Task UnsubscribeAsync<T>(System.Action<T> callback);
+        Task UnsubscribeAsync<T>(object id, System.Action<T> callback);
         Task UnsubscribeAsync(Subscription subscription);
 
         #endregion
 
         #region Subscribe (Publish)
 
-        Task<Subscription> SubscribeAsync<T, R>(Func<T, R> callback, int order = 0);
-        Task<Subscription> SubscribeAsync<T, R>(object id, Func<T, R> callback, int order = 0);
-        Task UnsubscribeAsync<T, R>(Func<T, R> callback);
-        Task UnsubscribeAsync<T, R>(object id, Func<T, R> callback);
+        Task<Subscription> SubscribeAsync<T, R>(System.Func<T, R> callback, int order = 0);
+        Task<Subscription> SubscribeAsync<T, R>(object id, System.Func<T, R> callback, int order = 0);
+        Task UnsubscribeAsync<T, R>(System.Func<T, R> callback);
+        Task UnsubscribeAsync<T, R>(object id, System.Func<T, R> callback);
 
         #endregion
     }

@@ -1,13 +1,11 @@
-using System;
-
 namespace HHG.Messages.Runtime
 {
     public class CancellationToken
     {
         internal bool IsCancelled { get; private set; }
 
-        internal event Action Cancelled;
-        internal event Action Completed;
+        internal event System.Action Cancelled;
+        internal event System.Action Completed;
 
         internal void Cancel()
         {
